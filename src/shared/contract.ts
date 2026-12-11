@@ -1,7 +1,7 @@
 // Wire contract v:1 — the single source of truth for every shape the widget,
 // worker, and admin exchange. Zod stays internal (never in exported signatures
 // of the public API); this module is the hard validation gate.
-import { z } from "zod";
+import * as z from "zod";
 import { CONTEXT_KEY_RE, MAX_CONTEXT_KEYS, MAX_CONTEXT_VALUE } from "./limits.js";
 
 export const WIRE_VERSION = 1 as const;
@@ -24,7 +24,7 @@ export const DELIVERY_CAPABILITY = 4 as const;
 export const FieldKind = z.enum(["text", "longtext", "select", "url"]);
 
 // A localized label: a plain string (single locale) or a { locale: string } map.
-export const Label = z.union([z.string(), z.record(z.string())]);
+export const Label = z.union([z.string(), z.record(z.string(), z.string())]);
 
 export const FieldSpec = z.object({
   key: z.string().min(1),
@@ -73,7 +73,7 @@ export const TemplateDefinition = z.object({
         )
         .default([]),
     })
-    .default({ labels: [] }),
+    .prefault({ labels: [] }),
   noIssue: z.boolean().default(false), // praise → persist only (read as delivery "local")
   // Where reports of this type go; see resolveDelivery for the order.
   delivery: z.enum(["issue", "project", "local"]).optional(),
@@ -105,7 +105,7 @@ export const FeedbackConfig = z.object({
   templates: z.array(TemplateDefinition).min(1),
   createAnyway: z
     .object({ onIncomplete: z.boolean().default(true), onLlmError: z.boolean().default(true) })
-    .default({ onIncomplete: true, onLlmError: true }),
+    .prefault({ onIncomplete: true, onLlmError: true }),
   llm: z.object({
     provider: z.enum(["openrouter", "github-models", "custom", "off"]).default("openrouter"),
     model: z.string().default(""),
@@ -133,7 +133,7 @@ export const FeedbackConfig = z.object({
           // Separate token for the Projects permission (least privilege); default: tracker.patSecret.
           patSecret: z.string().min(1).optional(),
           // Option of the feedback type field per template type; default: the type itself.
-          typeOptions: z.record(z.string().min(1)).default({}),
+          typeOptions: z.record(z.string(), z.string().min(1)).default({}),
           // Option of the built-in Status field for new drafts (e.g. "New"). GitHub's
           // "Item added to project" workflow does not run for drafts. Unset: Status stays empty.
           status: z.string().min(1).optional(),
@@ -141,7 +141,7 @@ export const FeedbackConfig = z.object({
           fields: z
             // Not "Type": organisation projects already have a built-in Type field (issue types).
             .object({ type: z.string().min(1).default("Feedback type"), page: z.string().min(1).default("Page"), source: z.string().min(1).default("Source") })
-            .default({ type: "Feedback type", page: "Page", source: "Source" }),
+            .prefault({ type: "Feedback type", page: "Page", source: "Source" }),
         })
         .optional(),
     })
@@ -154,9 +154,9 @@ export const FeedbackConfig = z.object({
       // daily cron deletes them. Omit = keep until an explicit GDPR delete.
       retentionDays: z.number().int().positive().optional(),
     })
-    .default({ kind: "r2" }),
+    .prefault({ kind: "r2" }),
   auth: z.object({ origins: z.array(z.string()).default([]) }),
-  rateLimit: z.object({ perHour: z.number().int().positive().default(75) }).default({ perHour: 75 }),
+  rateLimit: z.object({ perHour: z.number().int().positive().default(75) }).prefault({ perHour: 75 }),
   // What the widget may collect automatically. Apps whose pages show sensitive
   // content (health data, private answers) turn the page screenshot and/or the
   // console capture off; user-picked image attachments stay possible.
@@ -165,7 +165,7 @@ export const FeedbackConfig = z.object({
       screenshot: z.enum(["optional", "off"]).default("optional"),
       console: z.boolean().default(true),
     })
-    .default({ screenshot: "optional", console: true }),
+    .prefault({ screenshot: "optional", console: true }),
   // Linked from the widget's privacy line (the host's own privacy policy).
   privacyUrl: z.string().url().startsWith("https://").optional(),
   // Return the created issue's URL to the widget ("View ticket"). Switch off for
@@ -336,7 +336,7 @@ export type ConsoleEntryT = z.infer<typeof ConsoleEntry>;
 // embedding page via window.FeedbackKitContext. Flat, bounded, never verified —
 // rendered into the issue as such and NEVER sent to the LLM.
 export const HostContext = z
-  .record(z.union([z.string().max(MAX_CONTEXT_VALUE), z.number().finite(), z.boolean()]))
+  .record(z.string(), z.union([z.string().max(MAX_CONTEXT_VALUE), z.number().finite(), z.boolean()]))
   .refine((o) => Object.keys(o).length <= MAX_CONTEXT_KEYS && Object.keys(o).every((k) => CONTEXT_KEY_RE.test(k)), "invalid context");
 export type HostContextT = Record<string, string | number | boolean>;
 
@@ -347,7 +347,7 @@ export const FeedbackPayload = z.object({
   message: z.string().max(10_000).optional(),
   pageUrl: z.string().max(2048),
   followUpText: z.string().max(4000).optional(), // 2nd POST: freetext answer to the follow-up question
-  extracted: z.record(z.string().max(4000)).optional(), // echoed back on 2nd POST — capped (no size-bypass)
+  extracted: z.record(z.string(), z.string().max(4000)).optional(), // echoed back on 2nd POST — capped (no size-bypass)
   summary: z.string().max(500).optional(), // LLM output echoed by the widget on POST-2
   autoTyped: z.boolean().optional(), // POST-2: the type came from the gateway, so the answer may still change it
   attachmentKeys: z.array(z.string()).max(5).default([]),
