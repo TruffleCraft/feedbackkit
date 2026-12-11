@@ -10,10 +10,3 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
-# Security floors for transitive packages, inside the major line their parent
-# already asks for. miniflare 4.20250906.0 (via @cloudflare/vitest-pool-workers
-# 0.8.71) pins ws 8.18.0 and undici below 7.30.1. Drop these once that test pool
-# is upgraded and `pnpm why ws undici` shows no older version without them.
-overrides:
-  "undici@>=7 <7.30.1": "^7.30.1"
-  "ws@>=8 <8.21.0": "^8.21.0"
