@@ -1,7 +1,7 @@
 // Wire contract v:1 — the single source of truth for every shape the widget,
 // worker, and admin exchange. Zod stays internal (never in exported signatures
 // of the public API); this module is the hard validation gate.
-import { z } from "zod";
+import * as z from "zod";
 import { CONTEXT_KEY_RE, MAX_CONTEXT_KEYS, MAX_CONTEXT_VALUE } from "./limits.js";
 
 export const WIRE_VERSION = 1 as const;
