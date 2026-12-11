@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createMcpFetch } from '../dist-server/app.mjs';
 import {
   ALL_TOOLS, IDENTITY_HEADER, ORIGIN, PERSON, REDIRECT, REGISTRATIONS_PER_HOUR, TOKEN,
@@ -42,8 +42,11 @@ test('without a sign-in nothing is granted: no page, no handle, no cookie, no st
 }, { authenticate: null }));
 
 test('the stub identity is not in the production build', () => {
-  const built = readFileSync(new URL('../dist-server/app.mjs', import.meta.url), 'utf8');
-  assert.ok(!built.includes(IDENTITY_HEADER), 'the stub header is not in dist-server/app.mjs');
+  // app.mjs and the chunks it shares with the other entries (scripts/build-server.mjs).
+  const dir = new URL('../dist-server/', import.meta.url);
+  const built = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.mjs')).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  assert.ok(built.includes('createMcpFetch'), 'the build was read');
+  assert.ok(!built.includes(IDENTITY_HEADER), 'the stub header is not in dist-server/');
   assert.ok(!built.includes('stubIdentity'));
   assert.ok(!built.includes('X-Test'));
 });
