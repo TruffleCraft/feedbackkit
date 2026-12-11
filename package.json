@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Self-hosted feedback gateway \u2014 complete-at-the-source user feedback to structured, agent-ready GitHub issues.",
+  "description": "Self-hosted feedback gateway — complete-at-the-source user feedback to structured, agent-ready GitHub issues.",
   "license": "MIT",
   "packageManager": "pnpm@11.5.0",
   "engines": {
@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.2.3",
-    "@hono/node-server": "^1.19.18",
+    "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/server": "2.4.0",
     "@simplewebauthn/server": "14.1.0",
     "agents": "^0.35.1",
