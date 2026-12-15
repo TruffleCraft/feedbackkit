@@ -1,1 +1,1 @@
-export const WIDGET_VER = "312045da5bc0";
+export const WIDGET_VER = "81034d1a12f4";

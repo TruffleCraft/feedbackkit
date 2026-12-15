@@ -269,3 +269,28 @@ test("drop processes every file and keeps independent status chips through failu
   const chips = await page.locator(".fk-files img").evaluateAll((imgs) => imgs.map((i) => i.getAttribute("alt") ?? ""));
   for (let i = 1; i <= 6; i++) expect(chips.some((text) => text.includes(`evidence-${i}.png`))).toBe(true);
 });
+
+// An iPad (wider than a phone, touch): iOS lays the keyboard over fixed content, so the panel has to
+// follow the visual viewport like the phone sheet does, and its field must be 16px so iOS does not zoom.
+test.describe("on an iPad with the keyboard up", () => {
+  test.use({ viewport: { width: 1133, height: 712 }, hasTouch: true, isMobile: true });
+
+  test("the panel sits above the keyboard and the field does not zoom", async ({ page }) => {
+    await installMocks(page, {});
+    // a stand-in visual viewport: the keyboard takes the lower 320 px
+    await page.addInitScript(() => {
+      const vv = Object.assign(new EventTarget(), { height: 712, width: 1133, offsetTop: 0, offsetLeft: 0, scale: 1 });
+      Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+      (window as unknown as { fkKeyboard: () => void }).fkKeyboard = () => { vv.height = 392; vv.dispatchEvent(new Event("resize")); };
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Feedback" }).click();
+    const field = page.getByPlaceholder(placeholder);
+    await expect(field).toBeVisible();
+    expect(await field.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+    await page.evaluate(() => (window as unknown as { fkKeyboard: () => void }).fkKeyboard());
+    await expect.poll(async () => (await field.boundingBox())!.y + (await field.boundingBox())!.height).toBeLessThanOrEqual(392);
+    const panel = await page.locator(".fk-panel").boundingBox();
+    expect(panel!.y + panel!.height).toBeLessThanOrEqual(392);
+  });
+});

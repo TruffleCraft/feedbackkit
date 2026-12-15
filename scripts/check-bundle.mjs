@@ -17,7 +17,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // discard question, the draft kept in sessionStorage across page loads,
 // screenshots uploaded on capture with page labels and the list of reports sent
 // in the tab measured 2,240 bytes (23,436 → 25,676); the 116 left before stay left.
-const BUDGET_GZ = 25_792;
+// 25,880 bytes since the iPad keyboard fix: the panel follows the visual
+// viewport above 600 px too and touch fields are 16px, 79 bytes (25,775 → 25,854).
+const BUDGET_GZ = 25_880;
 
 let buf;
 try {
