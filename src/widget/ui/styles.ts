@@ -4,6 +4,8 @@
 // with light ink; both themes keep text at 4.5:1 or more.
 // Phones (max-width:600px): a full-screen sheet in three zones (head, scrolling content,
 // input at the bottom), sized to the visual viewport so the input stays above the keyboard.
+// Wider screens (an iPad) follow the visual viewport too, since iOS lays the keyboard over fixed
+// content, and a touch screen gets 16px fields so iOS does not zoom into them.
 export const STYLES = `
 :host {
   --fk-bg:#fff; --fk-soft:#f6f6f7; --fk-ink:#1a1a1a; --fk-ink-2:#52525b; --fk-accent-2:#a78bfa; --fk-radius:30px; --fk-radius-box:22px;
@@ -51,6 +53,7 @@ export const STYLES = `
   display:flex; flex-direction:column; gap:18px; padding:26px; font-family:var(--fk-font); color:var(--fk-ink);
   background:var(--fk-bg); border:1px solid var(--fk-line); border-radius:var(--fk-radius); box-shadow:var(--fk-shadow);
   animation:fk-enter .2s cubic-bezier(.2,.8,.2,1); }
+@media(min-width:601px){.fk-backdrop{bottom:auto;top:var(--fk-vvtop,0px);height:var(--fk-vvh,100%)}.fk-panel{max-height:min(calc(var(--fk-vvh,100dvh) - 40px),760px)}}
 @keyframes fk-enter { from { opacity:0; transform:translateY(10px) scale(.985); } }
 @keyframes fk-fade { from { opacity:0; } }
 .fk-panel button,.fk-panel a { font-family:var(--fk-font); cursor:pointer; }
@@ -123,6 +126,7 @@ export const STYLES = `
 .fk-answer { display:flex; align-items:center; gap:8px; padding:8px 8px 8px 18px; background:var(--fk-soft);
   border:1.5px solid var(--fk-line-2); border-radius:999px; }
 .fk-panel .fk-text,.fk-panel .fk-answer input { outline:0; }
+@media(pointer:coarse){.fk-text,.fk-answer input{font-size:16px}}
 .fk-answer input { flex:1; min-width:0; padding:0; border:0; outline:0; background:transparent; color:var(--fk-ink); font:15px var(--fk-font); }
 .fk-linkbtn { align-self:flex-start; padding:0; border:0; background:none; color:var(--fk-accent-text); font-size:13px; font-weight:700;
   text-decoration:underline; text-underline-offset:3px; }
