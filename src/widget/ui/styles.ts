@@ -6,6 +6,8 @@
 // input at the bottom), sized to the visual viewport so the input stays above the keyboard.
 // Wider screens (an iPad) follow the visual viewport too, since iOS lays the keyboard over fixed
 // content, and a touch screen gets 16px fields so iOS does not zoom into them.
+// .fk-sr is pinned to the top: at its static place, after the host page's content, the live region
+// made a full-height page 1px taller than the window and gave it a scrollbar.
 export const STYLES = `
 :host {
   --fk-bg:#fff; --fk-soft:#f6f6f7; --fk-ink:#1a1a1a; --fk-ink-2:#52525b; --fk-accent-2:#a78bfa; --fk-radius:30px; --fk-radius-box:22px;
@@ -177,7 +179,7 @@ export const STYLES = `
 .fk-canvas-text { position:absolute; min-width:0; max-width:100%; padding:3px 6px; border:1px dashed var(--fk-accent); border-radius:4px; background:#fff; color:var(--fk-accent); }
 .fk-editor-foot { display:flex; justify-content:flex-end; gap:10px; }
 .fk-editor-foot .fk-btn { flex:none; min-height:44px; }
-.fk-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fk-sr { position:absolute; top:0; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 [hidden] { display:none !important; }
 @media (max-width:600px) { .fk-backdrop { align-items:flex-start; padding:0; }
   .fk-panel { width:100%; height:var(--fk-vvh,100dvh); max-height:none; margin-top:var(--fk-vvtop,0px); gap:0; padding:0; border:0; border-radius:0; animation:fk-fade .2s ease; }

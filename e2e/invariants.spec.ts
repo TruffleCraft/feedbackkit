@@ -75,6 +75,15 @@ test("renders full-viewport even when an ancestor is transformed (fixed-position
   expect(box!.height).toBeGreaterThanOrEqual(vp.height - 2);
 });
 
+test("a full-height page stays exactly as tall as the window (no scrollbar from the live region)", async ({ page }) => {
+  await installMocks(page, { post1: {} });
+  await page.route("**/full.html", (r) => r.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><html><head><meta charset="utf-8"><title>full</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{height:100%;margin:0}main{height:100%}</style></head><body><main></main><script src="/widget.js" data-project="fk_test"></script></body></html>` }));
+  await page.goto("/full.html");
+  await expect(page.getByRole("button", feedbackBtn)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+});
+
 test("panel is lower-right on desktop with a light scrim, full-screen on phones", async ({ page }) => {
   await installMocks(page, { post1: {} });
   await page.goto("/");
