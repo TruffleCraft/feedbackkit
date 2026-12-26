@@ -2,6 +2,16 @@
 
 Read [README.md](README.md), then [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md) before installing or configuring FeedbackKit for someone. Deployment-specific values come from the operator and the actual target, never from examples or this repository's maintainer instance.
 
+## Principles
+
+Read the matching file before you decide something in its area:
+
+| File | Before you |
+|---|---|
+| [docs/PRODUCT.md](docs/PRODUCT.md) | add, change or cut a feature |
+| [docs/DESIGN.md](docs/DESIGN.md) | change anything a person sees |
+| [docs/SECURITY.md](docs/SECURITY.md) | touch auth, uploads, logging, secrets or stored data |
+
 ## Runtime choices
 
 - Node.js 24 or newer directly on Linux or Proxmox LXC: persistent SQLite, no Cloudflare account needed.
@@ -16,6 +26,8 @@ FeedbackKit captures and delivers reports. GitHub owns the state of GitHub issue
 ## Development and verification
 
 Use pnpm from `package.json` and the existing lockfile. Work on an isolated branch/worktree. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md) for repository rules.
+
+In a Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`), run `bash scripts/cloud-setup.sh` once before the first check, and put `/opt/node24/bin` first on `PATH` in every command that uses Node or pnpm.
 
 | Change | Checks |
 |---|---|
