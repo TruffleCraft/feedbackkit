@@ -116,6 +116,27 @@ describe("classifyAndExtract", () => {
     expect(systemPrompt).toContain("leave it as an empty string even when a value seems plausible");
   });
 
+  it("treats a bare verdict as an unanswered required field and names the required fields", async () => {
+    let messages: Array<{ content: string }> = [];
+    const chat: ChatFn = async (req) => {
+      messages = (JSON.parse((req as { init: { body: string } }).init.body) as { messages: typeof messages }).messages;
+      return new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }] }), { status: 200 });
+    };
+
+    await classifyAndExtract({ config, template: bug, message: "this page is stupid", apiKey: "k", chat });
+
+    const system = messages[0]!.content;
+    expect(system).toContain("A bare verdict or mood");
+    // evidence in the image still counts, and a page URL alone does not
+    expect(system).toContain("unless the screenshot or console messages show the problem");
+    expect(system).toContain("The page URL alone is not enough");
+    // concrete feedback fills only what it supports; whether to ask stays with the followUpQuestion and type rules
+    expect(system).toContain("fills only the fields it supports");
+    expect(system).not.toContain("do not ask.");
+    const required = bug.fields.filter((f) => f.required).map((f) => f.key).join(", ");
+    expect(messages[1]!.content).toContain(`Feedback type: bug; required fields: ${required}`);
+  });
+
   it("rejects translated or unknown select values when structured output is disabled", async () => {
     const selectConfig = FeedbackConfig.parse({
       ...config,
