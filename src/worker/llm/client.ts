@@ -37,6 +37,7 @@ const SYSTEM_PROMPT = [
   "Do not reframe desired or expected behavior as verified current behavior, or current behavior as desired behavior.",
   "If support for any field is absent, incomplete, or uncertain, leave it as an empty string even when a value seems plausible, so a follow-up can collect it.",
   "Write summary and free-text issue fields in the requested issue language. Preserve technical strings such as errors, URLs and identifiers verbatim. Select fields must use their configured value exactly and must never be translated.",
+  "A bare verdict or mood (\"this page is stupid\", \"doesn't work\", \"make it nicer\") does not answer a required field that describes a problem or a wish: leave that field empty, unless the screenshot or console messages show the problem. The page URL alone is not enough. Let followUpQuestion then ask what exactly the user means. Blunt, short or badly typed feedback that names a concrete thing (\"the hint is far too big\") is not a bare verdict; it fills only the fields it supports.",
   "Return JSON only, matching the requested schema. Leave a field as an empty string if none of the inputs provide it.",
   "followUpQuestion: if any REQUIRED field is still empty AFTER using every input, write ONE short, friendly question (in the user's language) for the single most important missing thing — combine multiple missing items into one natural question, and do NOT ask for anything the screenshot or context already answered. If nothing required is missing, use an empty string.",
 ].join(" ");
@@ -148,12 +149,13 @@ export async function classifyAndExtract(opts: ClassifyOpts): Promise<Extraction
     .join("\n");
   // Naming the exact key set helps models that run WITHOUT json_schema (below).
   const keyList = ["type", ...(opts.autoType ? ["typeUnclear"] : []), "summary", "followUpQuestion", ...fields.map((f) => f.key)].join(", ");
+  const requiredKeys = (t: TemplateDefinition) => t.fields.filter((f) => f.required).map((f) => f.key).join(", ") || "none";
   // Auto-typing: the model picks the type, and only that type's required fields count.
   const typeLine = opts.autoType
     ? `Feedback type: choose the best match.\n${candidates
-        .map((t) => `- ${t.type} (${labelText(t.label, config.locale)}); required fields: ${t.fields.filter((f) => f.required).map((f) => f.key).join(", ") || "none"}`)
+        .map((t) => `- ${t.type} (${labelText(t.label, config.locale)}); required fields: ${requiredKeys(t)}`)
         .join("\n")}\nFill only fields that belong to the chosen type; leave the others empty. Ask follow-ups only for the chosen type's required fields.\nSet typeUnclear to true only when the text honestly fits more than one type (for example something new versus a change to something that already exists). Then pick the likelier type and make followUpQuestion the one question whose answer settles the type, folding in the most important missing detail if there is one.`
-    : `Feedback type: ${template.type}`;
+    : `Feedback type: ${template.type}; required fields: ${requiredKeys(template)}`;
   // Small models drift to the issue language; the browser language is a second hint.
   const userLang = opts.deviceInfo?.language ? ` (the browser reports ${opts.deviceInfo.language})` : "";
   const userText = `${typeLine}\nIssue language: ${config.locale}\nTranslate summary and extracted issue fields into that language when needed. Write followUpQuestion in the language of the user's own text below, never in the issue language unless the user wrote in it${userLang}. Address the user informally, as the widget does (German \"du\"), unless their own text is formal.${"\n"}Fields to extract:\n${fieldLines}\n\nReturn a JSON object with exactly these keys: ${keyList}.${renderContext(opts)}\n\nUser feedback:\n${message}`;
